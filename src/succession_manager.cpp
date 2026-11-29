@@ -60,7 +60,7 @@ MemberNode* findCurrentBoss(MemberNode* root) {
 
 static bool isEligible(MemberNode* node, bool allow_jail, MemberNode* exclude) {
     if (!node || node == exclude) return false;
-    if (node->is_dead || node->age > 70) return false;
+    if (node->is_dead) return false;
     return allow_jail ? node->in_jail : !node->in_jail;
 }
 
@@ -210,13 +210,9 @@ void evaluateSuccession(MemberNode* root) {
 
     MemberNode* candidate = nullptr;
 
-    // Caso especial: jefe vivo en prision (<= 70).
-    // Pasa al primer sucesor libre de su arbol, o a cualquier sucesor libre que exista en la familia.
-    if (!boss->is_dead && boss->in_jail && boss->age <= 70) {
+    // Un jefe encarcelado pasa el puesto al primer sucesor libre de su rama.
+    if (!boss->is_dead && boss->in_jail) {
         candidate = findFirstEligibleInDescendants(boss, false, boss);
-        if (!candidate) {
-            candidate = findAnyEligibleInTree(root, false, boss);
-        }
         if (candidate) {
             assignNewBoss(boss, candidate);
         } else {
